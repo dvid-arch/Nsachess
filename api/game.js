@@ -112,6 +112,30 @@ async function handler(req, res) {
     body.uci = String(body.uci || "");
     const rating = async u => ((await db.ref(`ratings/${u}/r`).get()).val() || 1200);
     let { id, action } = body;
+    if (action === "backup") {
+      const data = String(body.data || "");
+      if (data.length > 500000) throw fail("Too much data to back up.");
+      await db.ref("backups/" + uid).transaction(() => data);
+      return res.status(200).json({ ok: true });
+    }
+    if (action === "restore") return res.status(200).json({ data: (await db.ref("backups/" + uid).get()).val() });
+    if (action === "adopt") {
+      const old = await admin.auth().verifyIdToken(String(body.old || "")).catch(() => null);
+      if (old && old.uid !== uid) {
+        const was = (await db.ref("ratings/" + old.uid).get()).val();
+        if (was) await db.ref("ratings/" + uid).transaction(x => x || was);
+      }
+      return res.status(200).json({ ok: true });
+    }
+    if (action === "delete") {
+      for (const c of ["w", "b"]) {
+        const mine = (await db.ref("games").orderByChild(c).equalTo(uid).get()).val() || {};
+        for (const k in mine) await db.ref(`games/${k}/${c}n`).transaction(() => "Deleted player");
+      }
+      await db.ref().update({ ["ratings/" + uid]: null, ["backups/" + uid]: null, ["live/" + uid]: null, ["aborts/" + uid]: null });
+      await admin.auth().deleteUser(uid);
+      return res.status(200).json({ ok: true });
+    }
     if (action === "create" || action === "rematch") {
       const live = (await db.ref("live/" + uid).get()).val();
       if (live) {
