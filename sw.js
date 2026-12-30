@@ -1,4 +1,4 @@
-const C="chess-b2258069",A=["./","index.html","manifest.json","icon-192.png","icon-512.png","sf/sf.js","sf/sf.wasm","sf/README.txt","sf/Copying.txt"];
+const C="chess-84db7524",A=["./","index.html","manifest.json","icon-192.png","icon-512.png","sf/sf.js","sf/sf.wasm","sf/README.txt","sf/Copying.txt"];
 const clean=async r=>r.redirected?new Response(await r.blob(),{status:r.status,headers:r.headers}):r;
 const save=async(c,u)=>{const r=await fetch(u,{cache:"reload"});if(r.ok)await c.put(u,await clean(r));else throw new Error(u+" "+r.status)};
 self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(async c=>{await save(c,"./");await Promise.allSettled(A.slice(1).map(u=>save(c,u)));await skipWaiting()})));
