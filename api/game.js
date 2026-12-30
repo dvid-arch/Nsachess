@@ -14,39 +14,78 @@ function replay(moves) {
   return chess;
 }
 
+const clock = g => { const B = g.m * 60, est = B + 40 * g.i; return {
+  first: (g.m < 3 ? 15 : g.m < 10 ? 20 : 60) * 1000,
+  back: Math.min(180, Math.max(30, est / 10)) * 1000, long: B * 500 }; };
+const plies = g => g.moves ? g.moves.split(" ").length : 0;
+const end = (g, r, why) => { g.r = r; g.why = why; g.dr = null; };
+const quit = (g, k, why) => { if (plies(g) < 2) { end(g, "a", why); g.ab = g[k]; } else end(g, k, why); };
+function canMate(g, c) {
+  const p = replay(g.moves).board().flat().filter(x => x && x.color === c && x.type !== "k");
+  return p.length > 1 || (p.length === 1 && !"bn".includes(p[0].type));
+}
+// Applies every time-based rule. Phones call this through "ping" because nothing runs between requests.
+function settle(g, now) {
+  if (g.r) return;
+  if (!g.w || !g.b || !g.start) {
+    if (now - (g.at || now) > (g.m ? 10 : 1440) * 60000) end(g, "a", "expired");
+    return;
+  }
+  const k = g.turn, since = g.ts || g.start, t = clock(g);
+  if (g.m) {
+    const seen = c => (g.seen && g.seen[c]) || g.start;
+    if (now - Math.max(seen("w"), seen("b")) > 27000) return end(g, "a", "bothgone");
+    if (plies(g) < 2) { if (now - since > t.first) quit(g, k, "nofirst"); return; }
+    if (g.ts && g[k + "t"] - (now - g.ts) <= 0) { g[k + "t"] = 0; return end(g, canMate(g, other(k)) ? k : "d", "time"); }
+    if (plies(g) < 20 && now - since > t.long) return quit(g, k, "idle");
+    if (now - Math.max(seen(k) + 12000, since) > t.back) return quit(g, k, "abandon");
+  }
+}
+
 // Changes g in place. Throws if the request is not allowed.
 function act(g, uid, { action, name, uci }, now) {
   let c = g.w === uid ? "w" : g.b === uid ? "b" : null;
+  settle(g, now);
   if (action === "join") {
     if (c) return;
+    if (g.r) throw fail("That game is over.");
     c = !g.w ? "w" : !g.b ? "b" : null;
     if (!c) throw fail("That game already has two players.");
     g[c] = uid; g[c + "n"] = name; return;
   }
   if (!c) throw fail("You are not a player in this game.", 403);
+  if (action === "ping") {
+    g.seen = { ...g.seen, [c]: now };
+    if (!g.start && g.seen.w && g.seen.b) g.start = now;
+    return;
+  }
   if (g.r) return;
+  if (action === "abort") {
+    if (plies(g) >= (c === "w" ? 1 : 2)) throw fail("Too late to abort. You can resign.");
+    end(g, "a", "abort"); if (g.w && g.b) g.ab = uid; return;
+  }
   if (!g.w || !g.b) throw fail("Waiting for your opponent.");
-  const left = g.m && g.ts ? g[g.turn + "t"] - (now - g.ts) : Infinity;
-  const end = (r, why) => { g.r = r; g.why = why; g.dr = null; };
-  if (left <= 0) { g[g.turn + "t"] = 0; return end(g.turn, "time"); }
   if (action === "move") {
     if (g.turn !== c) throw fail("It is not your turn.");
     const chess = replay(g.moves);
     try { chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); }
     catch { throw fail("Illegal move."); }
-    if (g.m && g.ts) g[c + "t"] = left + g.i * 1000;
+    g.start = g.start || now;
+    if (g.m && g.ts) g[c + "t"] += g.i * 1000 - (now - g.ts);
     g.moves = (g.moves + " " + uci).trim(); g.turn = other(c); g.ts = now; g.dr = null;
-    if (chess.isCheckmate()) end(other(c), "mate");
-    else if (chess.isDraw()) end("d", "draw");
-  } else if (action === "resign") end(c, "resign");
+    g.seen = { ...g.seen, [c]: now };
+    if (chess.isCheckmate()) end(g, other(c), "mate");
+    else if (chess.isDraw()) end(g, "d", "draw");
+  } else if (action === "resign") end(g, c, "resign");
   else if (action === "offer") g.dr = c;
   else if (action === "decline") g.dr = null;
-  else if (action === "accept") { if (g.dr !== other(c)) throw fail("There is no draw offer."); end("d", "draw"); }
-  else if (action !== "flag") throw fail("Unknown action.");
+  else if (action === "accept") { if (g.dr !== other(c)) throw fail("There is no draw offer."); end(g, "d", "agreed"); }
+  else throw fail("Unknown action.");
 }
 
 async function rate(db, ref, g) {
-  if (!g.r || g.moves.split(" ").length < 2 || g.w === g.b) return;
+  if (g.r === "a" && g.ab) await db.ref("aborts/" + g.ab + "/" + ref.key).transaction(x => x || Date.now());
+  if (!g.r || g.r === "a" || plies(g) < 2 || g.w === g.b) return;
   const claim = await ref.child("rated").transaction(x => x ? undefined : true);
   if (!claim.committed) return;
   const [w, b] = await Promise.all([g.w, g.b].map(async u => (await db.ref("ratings/" + u).get()).val() || { r: 1200, n: 0 }));
@@ -59,7 +98,9 @@ async function rate(db, ref, g) {
     [`games/${ref.key}/wd`]: d, [`games/${ref.key}/bd`]: -d });
 }
 
-module.exports = async (req, res) => {
+module.exports = handler;
+handler.settle = settle;
+async function handler(req, res) {
   try {
     if (req.method !== "POST") throw fail("Use POST.", 405);
     app();
@@ -72,6 +113,14 @@ module.exports = async (req, res) => {
     const rating = async u => ((await db.ref(`ratings/${u}/r`).get()).val() || 1200);
     let { id, action } = body;
     if (action === "create" || action === "rematch") {
+      const live = (await db.ref("live/" + uid).get()).val();
+      if (live) {
+        const x = (await db.ref("games/" + live).get()).val();
+        if (x) settle(x, Date.now());
+        if (x && !x.r) return res.status(200).json({ id: live, g: x, now: Date.now(), open: true });
+      }
+      const recent = Object.values((await db.ref("aborts/" + uid).get()).val() || {}).filter(t => Date.now() - t < 600000);
+      if (recent.length >= 3) throw fail("Too many aborted games. Wait a few minutes.", 429);
       let g;
       const fresh = (m, i) => ({ m, i, wt: m * 60000, bt: m * 60000, moves: "", turn: "w" });
       if (action === "create") {
@@ -87,7 +136,8 @@ module.exports = async (req, res) => {
         id = next.snapshot.val();
         g = { ...fresh(old.m, old.i), w: old.b, b: old.w, wn: old.bn, bn: old.wn, wr: await rating(old.b), br: await rating(old.w) };
       }
-      const made = await db.ref("games/" + id).transaction(x => x || g);
+      const made = await db.ref("games/" + id).transaction(x => x || { ...g, at: Date.now() });
+      await db.ref().update({ ["live/" + uid]: id });
       return res.status(200).json({ id, g: made.snapshot.val(), now: Date.now() });
     }
     if (!ID.test(id)) throw fail("Bad game link.");
@@ -105,10 +155,11 @@ module.exports = async (req, res) => {
     });
     if (error) throw error;
     if (!done.snapshot.val()) throw fail("No game found for that link.", 404);
+    if (body.action === "join") await db.ref().update({ ["live/" + uid]: id });
     await rate(db, ref, done.snapshot.val());
     res.status(200).json({ id, g: (await ref.get()).val(), now: Date.now() });
   } catch (e) {
     if (!e.code || typeof e.code !== "number") console.error(e);
     res.status(typeof e.code === "number" ? e.code : 500).json({ error: typeof e.code === "number" ? e.message : "Server error. Check the Vercel logs." });
   }
-};
+}
