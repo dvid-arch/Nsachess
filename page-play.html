@@ -642,4 +642,11 @@ const an=analyze;analyze=cb=>{if(!G.length)return an(cb);const key=(localStorage
 const hit=all.find(x=>x.key===key);if(hit)hit.A.forEach((v,i)=>{if(v&&!(A[i]&&A[i].d))A[i]=v});
 return an(()=>{try{localStorage.setItem("cc_an",JSON.stringify([{key,A},...all.filter(x=>x.key!==key)].slice(0,15)))}catch(_){}cb&&cb()})}}</script><script>document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.ok||!parent.card)return;const t=b.textContent.trim();
 const unfinished=t==="New game"&&window.frameElement?.title==="Play"&&!over&&G.length>1;if(!unfinished&&!/^(Reset|Discard|Clear saved)/.test(t))return;
-e.stopImmediatePropagation();e.preventDefault();parent.card("Are you sure?",unfinished?"Starting a new game ends the one in progress.":"This can’t be undone.",[["Cancel"],[t,()=>{b.ok=1;b.click();b.ok=0}]])},true)</script></body></html>
+e.stopImmediatePropagation();e.preventDefault();parent.card("Are you sure?",unfinished?"Starting a new game ends the one in progress.":"This can’t be undone.",[["Cancel"],[t,()=>{b.ok=1;b.click();b.ok=0}]])},true)</script><script>{window.players=null;
+const bottom=()=>document.querySelectorAll(".who>*:first-child")[1];
+window.showNames=()=>{const p=window.players,m=bottom();if(!p||!m)return;const b=(human<0)!==flip;document.getElementById("nt").textContent=b?p.w:p.b;m.textContent=b?p.b:p.w};
+const clear=()=>{if(window.players&&bottom())bottom().textContent="You";window.players=null};
+const d=draw;draw=()=>{d();showNames()};
+const n=newGame;newGame=(...a)=>{clear();return n(...a)};
+const lm=loadMoves;loadMoves=(...a)=>{clear();return lm(...a)};
+const lp=loadPGN;loadPGN=t=>{const h=k=>{const v=(t.match(new RegExp("\\["+k+'\\s+"([^"]*)"'))||[])[1];return v&&v!=="?"?v:""};const r=lp(t);if(h("White")||h("Black")){window.players={w:h("White")||"White",b:h("Black")||"Black"};showNames()}return r}}</script></body></html>
