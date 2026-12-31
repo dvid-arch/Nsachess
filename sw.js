@@ -1,6 +1,13 @@
-const C="chess-b7da0af6",A=["./","index.html","manifest.json","icon-192.png","icon-512.png","sf/sf.js","sf/sf.wasm","sf/README.txt","sf/Copying.txt"];
+const C="chess-4e96aa04";
+const APP=["./", "app.js", "app.css", "page-play.html", "page-puzzles.html", "page-drill.html", "page-guess.html", "page-watch.html", "page-ladder.html", "manifest.json", "icon-192.png", "icon-512.png"],ENGINE=["sf/sf.js", "sf/sf.wasm", "sf/README.txt", "sf/Copying.txt"];
 const clean=async r=>r.redirected?new Response(await r.blob(),{status:r.status,headers:r.headers}):r;
-const save=async(c,u)=>{const r=await fetch(u,{cache:"reload"});if(r.ok)await c.put(u,await clean(r));else throw new Error(u+" "+r.status)};
-self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(async c=>{await save(c,"./");await Promise.allSettled(A.slice(1).map(u=>save(c,u)));await skipWaiting()})));
+const save=async(c,u)=>{const r=await fetch(u,{cache:"reload"});if(!r.ok)throw new Error(u+" "+r.status);await c.put(u,await clean(r))};
+// The app's own files must all be saved together; the engine is optional.
+self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(async c=>{await Promise.all(APP.map(u=>save(c,u)));await Promise.allSettled(ENGINE.map(u=>save(c,u)));await skipWaiting()})));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("chess-")&&x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
-self.addEventListener("fetch",e=>{const q=e.request;if(q.method!=="GET"||new URL(q.url).origin!==location.origin)return;e.respondWith((async()=>{const c=await caches.open(C),nav=q.mode==="navigate";if(nav){try{const r=await fetch(q.url,{cache:"no-cache",signal:AbortSignal.timeout(4000)});if(r.ok){const x=await clean(r);await c.put("./",x.clone());return x}}catch(_){}const s=await c.match("./");if(s)return s}const hit=await c.match(q,{ignoreSearch:true});if(hit)return hit;try{const r=await fetch(q);if(r.ok&&r.status===200)c.put(q,await clean(r.clone()));return r}catch(err){const home=q.mode==="navigate"&&await c.match("./");if(home)return home;throw err}})())});
+// App files: network first, so an update never mixes old and new. Engine files: saved copy first.
+self.addEventListener("fetch",e=>{const q=e.request,u=new URL(q.url);if(q.method!=="GET"||u.origin!==location.origin||u.pathname.startsWith("/api/"))return;
+e.respondWith((async()=>{const c=await caches.open(C),key=q.mode==="navigate"?"./":q,saved=()=>c.match(key,{ignoreSearch:true});
+if(u.pathname.includes("/sf/")){const hit=await saved();if(hit)return hit}
+try{const r=await fetch(q.url,{cache:"no-cache",signal:AbortSignal.timeout(u.pathname.includes("/sf/")?60000:4000)});if(r.ok){const x=await clean(r);await c.put(key,x.clone());return x}return (await saved())||r}
+catch(err){const hit=await saved();if(hit)return hit;return fetch(q)}})())});

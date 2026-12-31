@@ -1,0 +1,272 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);--bg:#eef1f4;--ink:#16202b;--card:#fff;--mut:#5a6877;--ac:#2a9d8f;--line:#c9d2db;--l:#eeeed2;--d:#769656;--hl:rgba(255,235,59,.55)}
+@media(prefers-color-scheme:dark){:root{--bg:#10161d;--ink:#e6ebf0;--card:#1a232d;--mut:#9aa8b6;--line:#2c3947}}
+*{box-sizing:border-box}
+html,body{margin:0;max-width:100%;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding:10px}
+main{max-width:540px;margin:0 auto;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
+h1{font-size:1.3rem;margin:2px 0}.note,small{color:var(--mut)}
+label{font-size:.8rem;color:var(--mut);display:flex;flex-direction:column;gap:2px;min-width:0;max-width:100%}
+select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;max-width:100%;min-width:0}
+button{cursor:pointer}button.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}button[hidden]{display:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#st{font-weight:600;min-height:2.8em}
+#bd{position:relative;width:min(100%,520px,max(280px,calc(100vh - 360px)));align-self:center;aspect-ratio:1;border:3px solid var(--ink);container-type:size;user-select:none;transition:transform .8s cubic-bezier(.6,0,.2,1)}
+#bd.flip{transform:rotate(180deg)}#bd.inst,#bd.inst .g{transition:none}
+#sqs{position:absolute;inset:0;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr)}
+#pcs{position:absolute;inset:0;pointer-events:none}
+.pc{position:absolute;left:0;top:0;width:12.5%;height:12.5%;font-size:10cqw;line-height:1;filter:drop-shadow(0 .4cqw .5cqw rgba(0,0,0,.35))}
+.g{display:flex;width:100%;height:100%;align-items:center;justify-content:center;transition:transform .8s cubic-bezier(.6,0,.2,1)}
+#bd.flip .g{transform:rotate(-180deg)}
+.sq{position:relative}.l{background:var(--l)}.d{background:var(--d)}
+.last{box-shadow:inset 0 0 0 100px var(--hl)}.sel{box-shadow:inset 0 0 0 4px #1e88e5}
+.tg::after{content:"";left:36%;top:36%;width:28%;height:28%;border-radius:50%;background:rgba(30,136,229,.55);position:absolute}
+.bad{box-shadow:inset 0 0 0 100px rgba(229,72,77,.6)}
+.land::before{content:"";position:absolute;inset:8%;border:3px solid #fff;border-radius:50%;opacity:0;animation:ring .7s ease-out}
+@keyframes ring{from{transform:scale(.3);opacity:.95}to{transform:scale(1.5);opacity:0}}
+.w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000}.b{color:#111;text-shadow:0 0 1px #fff7}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+</style><style>:root{--bg:#f3efff;--card:#fff;--ink:#1f1747;--mut:#635b86;--ac:#6a3df0;--line:#ddd3fb;--onac:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#171130;--card:#271e4d;--ink:#f4f0ff;--mut:#b5acd8;--ac:#b197ff;--line:#3d3170;--onac:#171130}}
+body{padding:18px 16px}h1{font:600 1.7rem/1.15 Georgia,serif;margin:4px 0 6px}h2{font-family:Georgia,serif}
+button,select,input{border-radius:10px;min-height:44px}button.p{color:var(--onac)}.card,details{border-radius:14px;padding:14px}
+.rung{border-width:0 0 1px;border-radius:0;background:none;min-height:52px}.rung.cur{background:var(--card);border-radius:12px}.rung.done b{color:var(--onac)}:focus-visible{outline:3px solid var(--ac)}</style></head><style>:root:root{--bg:#302e2b;--card:#262522;--ink:#fff;--mut:#b5b3b0;--line:#454341;--ac:#81b64c;--acc:#81b64c;color-scheme:dark}
+body{padding:0;gap:6px}main{max-width:560px;gap:6px}h1{display:none}
+#bd{width:min(100vw,560px,max(280px,calc(100vh - 190px)));border:0;align-self:center;flex:none}
+#st{min-height:1.5em;margin:0;padding:6px 10px;box-sizing:border-box}
+#pi,#n,#sc,#gi,.card,main>.row,main>p,#top,#btns,#ctl{padding-left:10px;padding-right:10px;box-sizing:border-box}
+.card{border-radius:0}
+#st{order:-2}#pi,#n,#sc,#gi{order:-1}
+main>.row:has(#md),main>.row:has(#scan),#top{order:1}main>p{order:2}
+#mv{order:-3;width:100%;display:flex;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;gap:6px;background:var(--card);min-height:34px;max-height:34px;align-items:center;padding:0 8px;box-sizing:border-box;flex:none}#mv>*{flex:none}
+#nav2{position:sticky;bottom:0;z-index:20;display:flex;width:100%;max-width:560px;align-self:center;background:var(--card)}
+#nav2 button{flex:1;background:none;border:0;min-height:52px;font-size:1.2rem}</style><body><main><h1>Mistake drill</h1><div id="n" class="note"></div><div class="row"><button id="scan" class="p">Find my mistakes</button><button id="nx">Next</button><button id="kq">Mate with queen</button><button id="kr">Mate with rook</button></div><div id="st"></div><select id="sp" hidden><option value="800">800</option></select><div id="bd"><div id="sqs"></div><div id="pcs"></div></div></main><script>const sfAna=(()=>{let w,on=null,chain=Promise.resolve();
+const fenOf=s=>{let f="";for(let r=0;r<8;r++){let e=0;for(let c=0;c<8;c++){const p=s.bd[r*8+c];if(!p)e++;else{if(e)f+=e;e=0;const h=" PNBRQK"[Math.abs(p)];f+=p>0?h:h.toLowerCase()}}if(e)f+=e;if(r<7)f+="/"}return f+" "+(s.side>0?"w":"b")+" "+((s.cr&1?"K":"")+(s.cr&2?"Q":"")+(s.cr&4?"k":"")+(s.cr&8?"q":"")||"-")+" "+(s.ep>=0?"abcdefgh"[s.ep&7]+(8-(s.ep>>3)):"-")+" "+s.hm+" 1"};
+const go=(fen,ms)=>new Promise((res,rej)=>{if(!w){w=new Worker("sf/sf.js");w.onmessage=e=>on&&on(String(e.data));w.postMessage("uci")}let sc=0,pv=[];const t=setTimeout(()=>{on=null;w.terminate();w=null;rej()},ms+20000);w.onerror=()=>{clearTimeout(t);w=null;rej()};
+on=l=>{const m=l.match(/ score (cp|mate) (-?\d+)(?!.*bound).* pv (.+)/);if(m){const n=+m[2];sc=m[1]==="cp"?n:n>0?3e4-(2*n-1):-(3e4+2*n);pv=m[3].split(" ")}else if(/ score mate 0/.test(l))sc=-3e4;if(l.startsWith("bestmove")){clearTimeout(t);on=null;res({sc,pv})}};w.postMessage("position fen "+fen);w.postMessage("go movetime "+ms)});
+return(st,ms)=>{let use;try{use=localStorage.getItem("cc_sf")==="1"}catch(_){}if(!use)return Promise.reject();const c={bd:st.bd.slice(),side:st.side,cr:st.cr,ep:st.ep,hm:st.hm,ks:st.ks.slice(),K:st.K.slice()};const p=chain.then(()=>go(fenOf(c),ms)).then(({sc,pv})=>{const sv={bd,side,cr,ep,hm,ks,K};({bd,side,cr,ep,hm,ks,K}={...c,bd:c.bd.slice(),ks:c.ks.slice()});const line=[];for(const u of pv.slice(0,6)){const f=(8-u[1])*8+"abcdefgh".indexOf(u[0]),t=(8-u[3])*8+"abcdefgh".indexOf(u[2]),q=u[4]?" pnbrq".indexOf(u[4]):0;const m=legalMoves().find(m=>(m&63)===f&&(m>>6&63)===t&&(m>>12&7)===q);if(!m)break;line.push(m);make(m)}({bd,side,cr,ep,hm,ks,K}=sv);return{s:sc,bm:line[0]||0,pv:line}});chain=p.catch(()=>{});return p}})();
+</script><script>
+const V=[0,100,320,330,500,900,0],PH=[0,0,1,1,2,4,0],INF=1e5,MATE=3e4;
+const D=[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]],DR=D.slice(0,4),DB=D.slice(4);
+const NJ=[[-2,-1],[-2,1],[2,-1],[2,1],[-1,-2],[-1,2],[1,-2],[1,2]];
+const LV=[{n:"Beginner",d:1,noise:260},{n:"Casual",d:2,noise:90},{n:"Intermediate",d:3,noise:25},
+{n:"Advanced",t:800},{n:"Expert",t:2500},{n:"Master",t:5000},{n:"Grandmaster",t:10000}];
+function hintTime(){const L=LV[lvl];let t=L.t?Math.min(6000,Math.round(L.t*1.5)):700;if(clk.on){const mine=clk.t[human>0?0:1];t=Math.min(t,Math.max(300,Math.round(mine/30)))}return t}
+const GL=["","\u265F\uFE0E","\u265E","\u265D","\u265C","\u265B","\u265A"];
+let bd,side,cr,ep,hm,ks,G,K,last,sel,tg,human,lvl,flip,over,busy;
+let S=[],A=[],X=[],vi=0,hint=null,anaId=0,anaBusy=false,rpT=0,endMsg="",arch=false,s0=1,startFen=null,gameId=0,puz=null,anim=false,lastVi=0,skipClick=false,muted=false,wk=null,wid=0;
+const CM=new Array(64).fill(15);CM[63]=14;CM[56]=13;CM[7]=11;CM[0]=7;CM[60]=12;CM[4]=3;
+/* ---------- evaluation tables ---------- */
+const PST=[],KE=[];
+for(let a=1;a<=6;a++){PST[a]=[];for(let s=0;s<64;s++){const r=s>>3,c=s&7,adv=7-r,d=7-Math.abs(2*c-7)/2-Math.abs(2*r-7)/2-0;let v=0;
+if(a===1)v=adv*7+(c===3||c===4?adv*3:0)+(adv>=5?adv*6:0);
+else if(a===2)v=d*10-15;else if(a===3)v=d*5;
+else if(a===4)v=(adv===6?18:0)+(c===3||c===4?6:0);
+else if(a===5)v=d*2;else v=-adv*25+(c<=2||c>=6?22:0);
+PST[a][s]=v}}
+for(let s=0;s<64;s++){const r=s>>3,c=s&7;KE[s]=(7-Math.abs(2*c-7)/2-Math.abs(2*r-7)/2)*12-20}
+/* ---------- board ---------- */
+function setup(fen){
+if(fen){const[p,sd,cs="-",e="-",h="0"]=fen.trim().split(/\s+/);const nb=new Array(64).fill(0);let i=0;
+for(const ch of p){if(ch==="/")continue;if(/\d/.test(ch)){i+=+ch;continue}const k="pnbrqk".indexOf(ch.toLowerCase())+1;if(!k||i>63)throw 1;nb[i++]=ch===ch.toLowerCase()?-k:k}
+if(i!==64)throw 1;
+if(nb.filter(x=>x===6||x===-6).length!==2||nb.indexOf(6)<0||nb.indexOf(-6)<0)throw 1;
+for(let s=0;s<8;s++)if(Math.abs(nb[s])===1||Math.abs(nb[56+s])===1)throw 1;
+let c=(cs.includes("K")?1:0)|(cs.includes("Q")?2:0)|(cs.includes("k")?4:0)|(cs.includes("q")?8:0);
+if(nb[60]!==6)c&=12;if(nb[4]!==-6)c&=3;if(nb[63]!==4)c&=14;if(nb[56]!==4)c&=13;if(nb[7]!==-4)c&=11;if(nb[0]!==-4)c&=7;
+let ne=-1;if(e!=="-"){const f="abcdefgh".indexOf(e[0]),r=+e[1];if(f<0||(r!==3&&r!==6))throw 1;ne=(8-r)*8+f}
+bd=nb;side=sd==="b"?-1:1;cr=c;ep=ne;hm=+h||0;ks=[bd.indexOf(6),bd.indexOf(-6)];return}
+bd=new Array(64).fill(0);
+const bk=[4,2,3,5,6,3,2,4];
+for(let i=0;i<8;i++){bd[i]=-bk[i];bd[8+i]=-1;bd[48+i]=1;bd[56+i]=bk[i]}
+side=1;cr=15;ep=-1;hm=0;ks=[60,4]}
+const ksq=c=>ks[c>0?0:1];
+const Z1=new Int32Array(860),Z2=new Int32Array(860);
+let zs=0x9E3779B9|0;const zr=()=>{zs^=zs<<13;zs^=zs>>>17;zs^=zs<<5;return zs|0};
+for(let i=0;i<860;i++){Z1[i]=zr();Z2[i]=zr()}
+let H1=0,H2=0;
+function hs(){let a=0,b=0;for(let s=0;s<64;s++){const p=bd[s];if(p){const i=(p+6)*64+s;a^=Z1[i];b^=Z2[i]}}
+for(const i of[832+(side>0?0:1),834+cr,ep>=0?850+(ep&7):859]){a^=Z1[i];b^=Z2[i]}H1=a;H2=b}
+const TS=1<<20,tk=new Int32Array(TS),td=new Int8Array(TS),tf=new Int8Array(TS),tv=new Int16Array(TS),tm=new Int32Array(TS);
+function att(s,by){const r=s>>3,c=s&7,pr=r+by;
+for(const dc of[-1,1]){const cc=c+dc;if(pr>=0&&pr<8&&cc>=0&&cc<8&&bd[pr*8+cc]===by)return true}
+for(const[dr,dc]of NJ){const nr=r+dr,nc=c+dc;if(nr>=0&&nr<8&&nc>=0&&nc<8&&bd[nr*8+nc]===by*2)return true}
+for(const[dr,dc]of D){const nr=r+dr,nc=c+dc;if(nr>=0&&nr<8&&nc>=0&&nc<8&&bd[nr*8+nc]===by*6)return true}
+for(let k=0;k<8;k++){const[dr,dc]=D[k];let nr=r+dr,nc=c+dc;
+while(nr>=0&&nr<8&&nc>=0&&nc<8){const p=bd[nr*8+nc];if(p){if(p*by>0){const a=p*by;if(a===5||(k<4?a===4:a===3))return true}break}nr+=dr;nc+=dc}}
+return false}
+function gen(caps){const o=[];
+for(let s=0;s<64;s++){const p=bd[s];if(!p||p*side<0)continue;const a=Math.abs(p),r=s>>3,c=s&7;
+if(a===1){const dir=-side,nr=r+dir,pr=nr===0||nr===7,start=side>0?6:1;
+const add=(t,fl)=>{if(pr){for(const q of[5,4,3,2])o.push(s|t<<6|q<<12)}else o.push(s|t<<6|fl<<15)};
+if(nr<0||nr>7)continue;
+if(!bd[nr*8+c]&&(!caps||pr)){add(nr*8+c,0);if(!caps&&r===start&&!bd[(nr+dir)*8+c])o.push(s|(s+dir*16)<<6|4<<15)}
+for(const dc of[-1,1]){const cc=c+dc;if(cc<0||cc>7)continue;const t=nr*8+cc;if(bd[t]*side<0)add(t,0);else if(t===ep)o.push(s|t<<6|1<<15)}}
+else if(a===2||a===6){for(const[dr,dc]of a===2?NJ:D){const nr=r+dr,nc=c+dc;if(nr<0||nr>7||nc<0||nc>7)continue;const t=nr*8+nc;if(bd[t]*side>0||(caps&&!bd[t]))continue;o.push(s|t<<6)}
+if(a===6&&!caps&&s===(side>0?60:4)){const kb=side>0?1:4,qb=side>0?2:8;
+if(cr&kb&&!bd[s+1]&&!bd[s+2]&&!att(s,-side)&&!att(s+1,-side))o.push(s|(s+2)<<6|2<<15);
+if(cr&qb&&!bd[s-1]&&!bd[s-2]&&!bd[s-3]&&!att(s,-side)&&!att(s-1,-side))o.push(s|(s-2)<<6|2<<15)}}
+else{for(const[dr,dc]of a===3?DB:a===4?DR:D){let nr=r+dr,nc=c+dc;
+while(nr>=0&&nr<8&&nc>=0&&nc<8){const t=nr*8+nc;if(bd[t]*side>0)break;if(bd[t]){o.push(s|t<<6);break}if(!caps)o.push(s|t<<6);nr+=dr;nc+=dc}}}}
+return o}
+function make(m){const f=m&63,t=m>>6&63,pr=m>>12&7,fl=m>>15,p=bd[f],cp=bd[t],u=[cp,cr,ep,hm];
+bd[t]=pr?side*pr:p;bd[f]=0;
+if(fl&1)bd[t+8*side]=0;
+if(fl&2){if(t>f){bd[f+1]=bd[f+3];bd[f+3]=0}else{bd[f-1]=bd[f-4];bd[f-4]=0}}
+if(p*p===36)ks[side>0?0:1]=t;
+ep=fl&4?(f+t)>>1:-1;cr&=CM[f]&CM[t];hm=(cp||p*p===1)?0:hm+1;side=-side;return u}
+function unmake(m,u){const f=m&63,t=m>>6&63,pr=m>>12&7,fl=m>>15;side=-side;const p=pr?side:bd[t];
+bd[f]=p;bd[t]=u[0];
+if(fl&1)bd[t+8*side]=-side;
+if(fl&2){if(t>f){bd[f+3]=bd[f+1];bd[f+1]=0}else{bd[f-4]=bd[f-1];bd[f-1]=0}}
+if(p*p===36)ks[side>0?0:1]=f;
+cr=u[1];ep=u[2];hm=u[3]}
+const inCheck=()=>att(ksq(side),-side);
+function legalMoves(){return gen(false).filter(m=>{const u=make(m);const ok=!att(ksq(-side),side);unmake(m,u);return ok})}
+/* ---------- evaluation ---------- */
+const wmn=new Int8Array(8),wmx=new Int8Array(8),bmn=new Int8Array(8),bmx=new Int8Array(8),wc=new Int8Array(8),bc=new Int8Array(8),rk=new Int8Array(20);
+function shield(k,w){let n=0;const c=k&7;for(let dc=-1;dc<=1;dc++){const cc=c+dc;if(cc<0||cc>7)continue;for(let dr=1;dr<=2;dr++){const t=k-w*8*dr+dc;if(t>=0&&t<64&&bd[t]===w){n++;break}}}return n}
+function ev(){let sc=0,ph=0,wb=0,bb=0,nr=0;wmn.fill(8);bmn.fill(8);wmx.fill(-1);bmx.fill(-1);wc.fill(0);bc.fill(0);
+for(let s=0;s<64;s++){const p=bd[s];if(!p)continue;const a=p<0?-p:p,w=p>0,r=s>>3,c=s&7;ph+=PH[a];
+if(a===1){if(w){wc[c]++;if(r<wmn[c])wmn[c]=r;if(r>wmx[c])wmx[c]=r}else{bc[c]++;if(r<bmn[c])bmn[c]=r;if(r>bmx[c])bmx[c]=r}}
+else if(a===3){w?wb++:bb++}else if(a===4&&nr<20)rk[nr++]=s;
+if(a!==6)sc+=(w?1:-1)*(V[a]+PST[a][w?s:s^56])}
+ph=Math.min(ph,24)/24;
+for(let c=0;c<8;c++){const lo=Math.max(0,c-1),hi=Math.min(7,c+1);
+if(wc[c]){sc-=12*(wc[c]-1);if(!(c&&wc[c-1])&&!(c<7&&wc[c+1]))sc-=14;
+let ps=1;for(let f=lo;f<=hi;f++)if(bmn[f]<wmn[c])ps=0;if(ps){const ad=7-wmn[c];sc+=ad*ad*3}}
+if(bc[c]){sc+=12*(bc[c]-1);if(!(c&&bc[c-1])&&!(c<7&&bc[c+1]))sc+=14;
+let ps=1;for(let f=lo;f<=hi;f++)if(wmx[f]>bmx[c])ps=0;if(ps){const ad=bmx[c];sc-=ad*ad*3}}}
+for(let i=0;i<nr;i++){const s=rk[i],c=s&7,w=bd[s]>0,o=w?wc[c]:bc[c],e=w?bc[c]:wc[c],x=o?0:(e?12:20);sc+=w?x:-x}
+const wk=ks[0],bk=ks[1];
+sc+=PST[6][wk]*ph+KE[wk]*(1-ph)-PST[6][bk^56]*ph-KE[bk]*(1-ph);
+sc+=(shield(wk,1)-shield(bk,-1))*ph*9;
+if(wb>1)sc+=30;if(bb>1)sc-=30;
+return side*sc+8}
+/* ---------- search ---------- */
+let nodes,deadline,stop,pv,rb;const hh=new Int32Array(4096),kl=Array.from({length:128},()=>[0,0]);
+function order(ms,ply,tmv){const sc=ms.map(m=>{const t=m>>6&63,f=m&63;let s;
+if(m===tmv||(ply===0&&m===pv))s=1e7;
+else if(bd[t]||m>>15===1)s=1e6+V[Math.abs(bd[t])||1]*10-V[Math.abs(bd[f])];
+else if(m>>12&7)s=9e5+(m>>12&7);
+else if(kl[ply][0]===m||kl[ply][1]===m)s=8e5;
+else s=hh[f*64+t];return[s,m]});
+sc.sort((x,y)=>y[0]-x[0]);return sc.map(x=>x[1])}
+function qs(a,b){if((++nodes&2047)===0&&Date.now()>deadline)stop=true;if(stop)return 0;
+const s=ev();if(s>=b)return b;if(s>a)a=s;
+for(const m of order(gen(true),127)){const u=make(m);if(att(ksq(-side),side)){unmake(m,u);continue}
+const v=-qs(-b,-a);unmake(m,u);if(stop)return 0;if(v>=b)return b;if(v>a)a=v}
+return a}
+function srch(d,a,b,ply){
+if(ply>0){hs();const h1=H1,h2=H2,n=K.length;for(let i=n-2;i>=0&&n-i<=hm;i-=2)if(K[i]===h1)return 0;
+K.push(h1);const v=srch2(d,a,b,ply,h1,h2);K.pop();return v}
+hs();return srch2(d,a,b,ply,H1,H2)}
+function srch2(d,a,b,ply,h1,h2){if((++nodes&2047)===0&&Date.now()>deadline)stop=true;if(stop)return 0;
+if(hm>=100&&ply>0)return 0;
+const chk=inCheck();if(chk&&ply<30)d++;
+if(d<=0)return qs(a,b);
+const ix=h1&1048575;let tmv=0;
+if(tk[ix]===h2){tmv=tm[ix];if(td[ix]>=d&&ply>0){let v=tv[ix];if(v>MATE-500)v-=ply;else if(v<-MATE+500)v+=ply;const f=tf[ix];if(f===0||(f===1&&v>=b)||(f===2&&v<=a))return v}}
+if(!chk&&d>=3&&ply>0&&b<MATE-500){let np=0;for(let s=0;s<64;s++){const p=bd[s]*side;if(p>1&&p<6)np++}
+if(np>0){const e=ep;ep=-1;side=-side;const v=-srch(d-3,-b,-b+1,ply+1);side=-side;ep=e;if(stop)return 0;if(v>=b)return b}}
+const a0=a;let best=-INF,bm=0,n=0;
+for(const m of order(gen(false),ply,tmv)){const u=make(m);if(att(ksq(-side),side)){unmake(m,u);continue}
+n++;const quiet=!u[0]&&!(m>>15&1)&&!(m>>12&7);let v;
+if(n>4&&d>=3&&quiet&&!chk){v=-srch(d-2,-a-1,-a,ply+1);if(v>a)v=-srch(d-1,-b,-a,ply+1)}else v=-srch(d-1,-b,-a,ply+1);
+unmake(m,u);if(stop)return 0;
+if(v>best){best=v;bm=m;if(v>a){a=v;if(ply===0)rb=m}
+if(a>=b){if(quiet){if(kl[ply][0]!==m){kl[ply][1]=kl[ply][0];kl[ply][0]=m}hh[(m&63)*64+(m>>6&63)]+=d*d}break}}}
+if(!n)return chk?-MATE+ply:0;
+let sv=best;if(sv>MATE-500)sv+=ply;else if(sv<-MATE+500)sv-=ply;
+const fl=best<=a0?2:best>=b?1:0;
+tk[ix]=h2;td[ix]=d;tv[ix]=sv;tf[ix]=fl;tm[ix]=fl===2?0:bm;
+return best}
+let info="",nobook=false;
+const BOOK=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b3 d7d6 c2c3 e8g8",
+"e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d3 d7d6 e1g1","e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 d2d3 f8c5 c2c3 d7d6",
+"e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4 g8f6 b1c3 f8b4","e2e4 e7e5 g1f3 g8f6 f3e5 d7d6 e5f3 f6e4 d2d4 d6d5",
+"e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 c1e3 e7e5 d4b3 c8e6","e2e4 c7c5 g1f3 b8c6 d2d4 c5d4 f3d4 g8f6 b1c3 e7e5 d4b5 d7d6",
+"e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 f8e7 e4e5 f6d7","e2e4 c7c6 d2d4 d7d5 b1c3 d5e4 c3e4 c8f5 e4g3 f5g6 h2h4 h7h6",
+"d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7 e2e3 e8g8 g1f3","d2d4 d7d5 c2c4 c7c6 g1f3 g8f6 b1c3 d5c4 a2a4 c8f5",
+"d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3 e8g8 f1e2 e7e5","d2d4 g8f6 c2c4 e7e6 b1c3 f8b4 e2e3 e8g8 f1d3 d7d5 g1f3 c7c5",
+"c2c4 e7e5 b1c3 g8f6 g1f3 b8c6 g2g3 d7d5 c4d5 f6d5","g1f3 d7d5 g2g3 g8f6 f1g2 e7e6 e1g1 f8e7 d2d4 e8g8"].map(l=>l.split(" "));
+const mstr=m=>name(m&63)+name(m>>6&63)+(m>>12&7?"??nbrq"[m>>12&7]:"");
+function book(ms){const h=G.map(x=>mstr(x[0])),n=h.length,c=BOOK.filter(l=>l.length>n&&l.slice(0,n).every((x,i)=>x===h[i]));
+if(!c.length)return 0;const t=c[Math.random()*c.length|0][n];return ms.find(m=>mstr(m)===t)||0}
+function think(L){deadline=Date.now()+(L.t||1e9);stop=false;nodes=0;hh.fill(0);info="";
+const ms=legalMoves();if(ms.length===1)return ms[0];
+if(lvl>=2&&G.length<24&&!nobook){const bk=book(ms);if(bk){info="Opening book";return bk}}
+if(L.noise){let b=ms[0],bs=-1e9;for(const m of ms){const u=make(m);const v=-srch(L.d-1,-INF,INF,1);unmake(m,u);const x=v+Math.random()*L.noise;if(x>bs){bs=x;b=m}}return b}
+let best=ms[0],dd=0;pv=0;
+for(let d=1;d<=64;d++){rb=0;const v=srch(d,-INF,INF,0);if(stop){if(rb)best=rb;break}dd=d;if(rb)best=rb;pv=best;if(Math.abs(v)>MATE-200)break}
+info="Depth "+dd+", "+(nodes/1000|0)+"k nodes";return best}
+const name=s=>"abcdefgh"[s&7]+(8-(s>>3));
+function ana(t){deadline=Date.now()+t;stop=false;nodes=0;hh.fill(0);const ms=legalMoves();if(!ms.length)return{s:inCheck()?-MATE:0,bm:0,pv:[]};
+let bm=ms[0],sc=0;pv=0;for(let d=1;d<=40;d++){rb=0;const v=srch(d,-INF,INF,0);if(stop){if(rb)bm=rb;break}sc=v;if(rb)bm=rb;pv=bm;if(Math.abs(v)>MATE-200)break}
+const line=[],us=[];let m=bm;
+for(let i=0;i<6&&m;i++){line.push(m);us.push([m,make(m)]);hs();const ix=H1&1048575;m=tk[ix]===H2?tm[ix]:0;if(m&&!legalMoves().includes(m))m=0}
+while(us.length){const[x,u]=us.pop();unmake(x,u)}
+return{s:sc,bm,pv:line}}
+</script><script>(()=>{const $=id=>document.getElementById(id);let lastM=-1,sel=-1,tg=[],bad=[];
+const SQ=[],PC=new Map(),RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches);
+for(let i=0;i<64;i++){const d=document.createElement("div");d.dataset.i=i;$("sqs").appendChild(d);SQ.push(d)}
+const T=i=>`translate(${(i&7)*100}%,${(i>>3)*100}%)`,dur=()=>Math.min(600,Math.max(220,(+$("sp").value||800)*.65));
+const setFlip=(f,inst)=>{const b=$("bd");b.classList.toggle("inst",!!inst);b.classList.toggle("flip",!!f)};
+function mkp(p,i){const e=document.createElement("div");e.className="pc "+(p>0?"w":"b");e.dataset.p=p;e.innerHTML=`<span class="g">${GL[Math.abs(p)]}</span>`;e.style.transform=T(i);$("pcs").appendChild(e);return e}
+function slide(e,f,t,an){e.style.transform=T(t);if(!an||!e.animate)return;const mx=((f&7)+(t&7))*50,my=((f>>3)+(t>>3))*50;e.style.zIndex=5;
+e.animate([{transform:T(f)},{transform:`translate(${mx}%,${my}%) scale(1.28)`,offset:.5},{transform:T(t)}],{duration:dur(),easing:"cubic-bezier(.3,.6,.25,1)"}).onfinish=()=>{e.style.zIndex=""}}
+function kill(e,an,delay){e.style.zIndex=1;if(!an||!e.animate){e.remove();return}const tr=e.style.transform;
+e.animate([{opacity:1,transform:tr},{opacity:0,transform:tr+" scale(.3) rotate(70deg)"}],{duration:280,delay,fill:"both",easing:"ease-in"}).onfinish=()=>e.remove()}
+function sync(an,B=bd){const need=[],stale=[];
+for(let i=0;i<64;i++){const e=PC.get(i),p=B[i];if(e&&+e.dataset.p===p)continue;if(e){stale.push([e,i]);PC.delete(i)}if(p)need.push(i)}
+const take=(i,ok)=>{let b=-1,bw=1e9;stale.forEach(([e,s],k)=>{if(!ok(e))return;const w=Math.abs((s&7)-(i&7))+Math.abs((s>>3)-(i>>3));if(w<bw){bw=w;b=k}});return b<0?null:stale.splice(b,1)[0]};
+for(const i of need){const p=B[i];let s=take(i,e=>+e.dataset.p===p);
+if(s){slide(s[0],s[1],i,an);PC.set(i,s[0]);continue}
+if(Math.abs(p)!==1){s=take(i,e=>+e.dataset.p===Math.sign(p));if(s){const e=s[0];slide(e,s[1],i,an);e.dataset.p=p;setTimeout(()=>{e.firstChild.textContent=GL[Math.abs(p)]},an?dur()*.8:0);PC.set(i,e);continue}}
+const e=mkp(p,i);PC.set(i,e);if(an&&e.animate)e.animate([{opacity:0,transform:T(i)+" scale(.4)"},{opacity:1,transform:T(i)+" scale(1)"}],{duration:300})}
+for(const[e]of stale)kill(e,an,dur()*.55)}
+function rebuild(){PC.clear();$("pcs").innerHTML="";sync(false)}
+function hl(lm=lastM){for(let i=0;i<64;i++){const c=["sq",((i>>3)+(i&7))&1?"d":"l"];if(lm>=0&&((lm&63)===i||(lm>>6&63)===i))c.push("last");if(lm>=0&&(lm>>6&63)===i)c.push("land");
+if(sel===i)c.push("sel");if(tg.includes(i))c.push("tg");if(bad.includes(i))c.push("bad");const s=c.join(" ");if(SQ[i].className!==s)SQ[i].className=s}}
+
+
+function san(m){const f=m&63,t=m>>6&63,p=Math.abs(bd[f]),pr=m>>12&7,fl=m>>15,cap=bd[t]||fl&1;let q;
+if(fl&2)q=t>f?"O-O":"O-O-O";
+else if(p===1)q=(cap?"abcdefgh"[f&7]+"x":"")+name(t)+(pr?"="+"??NBRQ"[pr]:"");
+else{q="??NBRQK"[p];const o=legalMoves().filter(x=>x!==m&&(x>>6&63)===t&&Math.abs(bd[x&63])===p);
+if(o.length)q+=o.every(x=>(x&7)!==(f&7))?"abcdefgh"[f&7]:o.every(x=>((x&63)>>3)!==(f>>3))?8-(f>>3):"abcdefgh"[f&7]+(8-(f>>3));
+q+=(cap?"x":"")+name(t)}
+const u=make(m),c=inCheck(),n=c?legalMoves().length:1;unmake(m,u);return q+(c?(n?"+":"#"):"")}
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(_){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
+let items=get("cc_drill",[]),done=get("cc_drill_done",{}),cur=null,busy=true,eg=0,run=0;
+const st=t=>$("st").textContent=t,render=()=>{hl(lastM);sync(!RM)};
+const wp=c=>100/(1+Math.exp(-.004*c));
+const fen=()=>{let s="";for(let r=0;r<8;r++){let e=0;for(let c=0;c<8;c++){const p=bd[r*8+c];if(!p)e++;else{if(e)s+=e;e=0;const h=" PNBRQK"[Math.abs(p)];s+=p>0?h:h.toLowerCase()}}if(e)s+=e;if(r<7)s+="/"}return s+" "+(side>0?"w":"b")+" "+((cr&1?"K":"")+(cr&2?"Q":"")+(cr&4?"k":"")+(cr&8?"q":"")||"-")+" "+(ep>=0?"abcdefgh"[ep&7]+(8-(ep>>3)):"-")};
+const start=f=>{run++;setup(f);K=[];G=[];hs();K.push(H1);lastM=-1;sel=-1;tg=[];bad=[];setFlip(side<0,true);rebuild();render()};
+const count=()=>$("n").textContent=`${items.filter(x=>!done[x.id]).length} to practise · ${items.filter(x=>done[x.id]).length} fixed`;
+const lock=v=>{for(const i of["scan","nx","kq","kr"])$(i).disabled=v};
+async function scan(){const games=get("cc_games",[]),seen=get("cc_drill_seen",{});let k=0;lock(true);busy=true;
+for(const g of games){const key=g.S.join("")+g.human+(g.fen||"");if(seen[key])continue;try{setup(g.fen||undefined);K=[];G=[];hs();K.push(H1);
+for(const tok of g.S){const m=legalMoves().find(x=>san(x).replace(/[+#]/g,"")===tok.replace(/[+#]/g,""));if(!m)break;
+if(side===(g.human<0?-1:1)){st(`Checking game ${k+1}…`);await new Promise(r=>setTimeout(r,0));const f=fen(),S=()=>({bd,side,cr,ep,hm,ks,K}),a=await sfAna(S(),400).catch(()=>ana(300)),u=make(m),b=await sfAna(S(),400).catch(()=>ana(300));unmake(m,u);
+if(a.bm&&a.bm!==m&&wp(a.s)-wp(-b.s)>=15&&!items.some(x=>x.id===f))items.push({id:f,f,best:[a.bm&63,a.bm>>6&63,a.bm>>12&7],was:tok})}
+make(m);hs();K.push(H1)}}catch(_){}k++;seen[key]=1;put("cc_drill_seen",seen);items=items.slice(-300);put("cc_drill",items)}
+lock(false);count();next()}
+function next(){eg=0;const l=items.filter(x=>!done[x.id]);cur=l[Math.floor(Math.random()*l.length)];if(!cur){start();busy=true;st(items.length?"All fixed. Play more games, then scan again.":"Play some games, then tap Find my mistakes.");return}
+start(cur.f);busy=false;st(`You played ${cur.was} here. Find something better for ${side>0?"White":"Black"}.`)}
+function endgame(piece){const R=()=>Math.random()*64|0,near=(a,b)=>Math.max(Math.abs((a&7)-(b&7)),Math.abs((a>>3)-(b>>3)))<2;
+for(;;){const w=R(),b=R(),q=R();if(near(w,b)||q===w||q===b||near(q,b))continue;const a=Array(64).fill("1");a[w]="K";a[b]="k";a[q]=piece;
+const f=[0,1,2,3,4,5,6,7].map(r=>a.slice(r*8,r*8+8).join("").replace(/1+/g,x=>x.length)).join("/")+" w - - 0 1";start(f);side=-1;const chk=inCheck();side=1;if(!chk)break}
+eg=1;cur=null;busy=false;st(`Checkmate with your ${piece==="Q"?"queen":"rook"}. Avoid stalemate; you have 50 moves.`)}
+const over=()=>{const t=!legalMoves().length?(inCheck()?"Checkmate. Well done!":"Stalemate: that is a draw. Try again."):!bd.some(p=>p>1&&p<6)?"Your piece was taken: draw. Try again.":hm>=100?"50 moves passed: draw. Try again.":"";if(t)st(t);return !!t};
+function mv(m){make(m);lastM=m;hs();K.push(H1);render()}
+function tap(i){if(busy)return;const ms=legalMoves();if(sel>=0){const c=ms.filter(m=>(m&63)===sel&&(m>>6&63)===i);if(c.length){sel=-1;tg=[];
+if(eg){mv(c.find(m=>(m>>12&7)===5)||c[0]);busy=true;if(over())return;const r=run;setTimeout(()=>{if(r!==run)return;lvl=3;mv(think({t:400}));busy=over()},450);return}
+const m=c.find(x=>(x>>12&7)===cur.best[2])||c[0];if((m&63)===cur.best[0]&&(m>>6&63)===cur.best[1]){mv(m);busy=true;done[cur.id]=1;put("cc_drill_done",done);count();st("That's the engine's choice. Fixed!")}else{bad=[m&63,m>>6&63];render();st("Not that one. Try again.");const r=run;setTimeout(()=>{if(r!==run)return;bad=[];render()},700)}return}}
+if(bd[i]*side>0){sel=i;tg=ms.filter(m=>(m&63)===i).map(m=>m>>6&63)}else{sel=-1;tg=[]}render()}
+$("bd").onclick=e=>{const q=e.target.closest(".sq");if(q)tap(+q.dataset.i)};
+$("scan").onclick=scan;$("nx").onclick=next;$("kq").onclick=()=>endgame("Q");$("kr").onclick=()=>endgame("R");
+count();next();
+})()</script><script>document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.ok||!parent.card)return;const t=b.textContent.trim();
+const unfinished=t==="New game"&&window.frameElement?.title==="Play"&&!over&&G.length>1;if(!unfinished&&!/^(Reset|Discard|Clear saved)/.test(t))return;
+e.stopImmediatePropagation();e.preventDefault();parent.card("Are you sure?",unfinished?"Starting a new game ends the one in progress.":"This can’t be undone.",[["Cancel"],[t,()=>{b.ok=1;b.click();b.ok=0}]])},true)</script></body></html>

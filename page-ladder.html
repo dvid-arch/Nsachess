@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chess training ladder</title>
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);--bg:#eef1f4;--ink:#16202b;--card:#fff;--mut:#5a6877;--ac:#2a9d8f;--line:#c9d2db}
+@media(prefers-color-scheme:dark){:root{--bg:#10161d;--ink:#e6ebf0;--card:#1a232d;--mut:#9aa8b6;--line:#2c3947}}
+*{box-sizing:border-box}
+html,body{margin:0;max-width:100%;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding:12px}
+main{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:12px;overflow-wrap:anywhere}
+h1{font-size:1.35rem;margin:4px 0 0}h2{font-size:1.05rem;margin:0 0 6px}
+.lead,.note,small{color:var(--mut)}
+.card,details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+summary{font-weight:600;cursor:pointer}
+ul,ol{margin:6px 0;padding-left:20px}
+#lad{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.rung{width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;display:flex;gap:10px;align-items:center;cursor:pointer}
+.rung b{min-width:1.6em;height:1.6em;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--line);font-size:.8rem;flex:none}
+.rung span{flex:1}.rung small{display:block}
+.rung.done b{background:var(--ac);color:#fff}.rung.cur{border:2px solid var(--ac)}.rung.sel{box-shadow:0 0 0 3px #2a9d8f55}
+label.chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+label.chk input{margin-top:3px;width:18px;height:18px;flex:none}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;max-width:100%}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+select,input[type=number]{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;max-width:100%;min-width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;position:relative}.bar i{position:absolute;inset:0 auto 0 0;background:var(--ac)}.bar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+.mixrow{display:grid;grid-template-columns:5.5em 1fr 4.5em;gap:8px;align-items:center;font-size:.85rem;margin:5px 0}
+.mixrow span:last-child{text-align:right;color:var(--mut)}
+.tag{display:inline-block;font-size:.75rem;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--mut)}
+</style><style>:root{--bg:#f3efff;--card:#fff;--ink:#1f1747;--mut:#635b86;--ac:#6a3df0;--line:#ddd3fb;--onac:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#171130;--card:#271e4d;--ink:#f4f0ff;--mut:#b5acd8;--ac:#b197ff;--line:#3d3170;--onac:#171130}}
+body{padding:18px 16px}h1{font:600 1.7rem/1.15 Georgia,serif;margin:4px 0 6px}h2{font-family:Georgia,serif}
+button,select,input{border-radius:10px;min-height:44px}button.p{color:var(--onac)}.card,details{border-radius:14px;padding:14px}
+.rung{border-width:0 0 1px;border-radius:0;background:none;min-height:52px}.rung.cur{background:var(--card);border-radius:12px}.rung.done b{color:var(--onac)}:focus-visible{outline:3px solid var(--ac)}</style><style>html,body{background:transparent}</style></head><style>:root:root{--bg:#302e2b;--card:#262522;--ink:#fff;--mut:#b5b3b0;--line:#454341;--ac:#81b64c;color-scheme:dark}.card,details,.rung,button,select,input{border-radius:6px}.rung.sel{box-shadow:0 0 0 3px #81b64c66}button.p,.rung.done b{color:#fff}</style><body><main>
+<h1>Chess training ladder</h1>
+<p class="lead">Ten rungs, from learning the rules to the Grandmaster title. This page organises your training and tracks your effort. It can’t measure how strong you are and it doesn’t promise a result. Only rated games can show that.</p>
+<details><summary>Reality check</summary>
+<ul>
+<li>A Grandmaster needs a FIDE rating of 2500 at some point <em>and</em> three GM norms: strong results in rated over-the-board tournaments covering at least 27 games, against strong opposition from several countries.</li>
+<li>Around 2,000 people hold the title, and most of them were serious players as children, with coaches.</li>
+<li>Rungs 1–5 are within reach of most people who keep at it. Rungs 6–7 take years and some aptitude. Rungs 8–10 are, realistically, for people who start young and train close to full time.</li>
+<li>Getting stuck partway is normal and still a real achievement. Reaching a club rating of 1800 or 2000 is a serious result.</li>
+<li>Ratings here are approximate. Online ratings usually run higher than FIDE ratings, and sites differ from each other.</li>
+</ul></details>
+<ol id="lad"></ol>
+<section class="card" id="det"></section>
+<section class="card"><h2>Log a training session</h2>
+<div class="row"><select id="cat" aria-label="Type of training"></select><input id="min" type="number" min="1" max="600" value="30" aria-label="Minutes" style="width:5.5em"><button id="add" class="p">Add</button></div>
+<div id="wk"></div></section>
+<div class="row"><button id="rst">Reset everything</button><small id="msg"></small></div>
+<p class="note">Saved on this device only. Clearing the browser’s site data removes it.</p>
+</main>
+<script>
+const CATS=["Tactics","Games","Analysis","Endgames","Openings","Study"];
+const R=[
+{name:"Learn the game",band:"under 600",time:"days to a few weeks",hrs:3,mix:[20,40,10,15,5,10],goal:"Know the rules and stop giving pieces away for free.",
+checks:["Play 10 full games without breaking a rule (castling, en passant, promotion, check).","Checkmate with king and queen, and with king and rook, against the computer.","Before every move ask “what can they capture or attack now?” for 10 games in a row.","Know the piece values: pawn 1, knight 3, bishop 3, rook 5, queen 9."],
+tools:"Main board: play Beginner with Hint on, and use Undo freely.",note:"Beating the weakest computer levels is not a rating."},
+{name:"Stop hanging pieces",band:"600–900",time:"weeks to a few months",hrs:4,mix:[30,35,15,10,5,5],goal:"Make one-move tactics automatic so you stop losing material.",
+checks:["Solve 100 easy puzzles (bands 400–800 in the puzzle trainer) with a first-try rate of 90% or better.","Play 20 rated online games so you have a real rating to track.","Win a king-and-pawn ending when your pawn is far advanced and the kings are far apart.","Lose no piece to a one-move threat in 5 games in a row.","In the opening: develop, take the centre and castle, without moving the same piece twice."],
+tools:"Puzzle trainer: bands 400–800, and clear the review queue before moving on. Main board: play Casual to Intermediate and press Show how it goes wrong after each loss.",note:"Rated games online are your measuring stick, not this app."},
+{name:"Tactics",band:"900–1200",time:"several months",hrs:5,mix:[35,30,15,10,5,5],goal:"See two-move tactics: forks, pins, skewers, discovered attacks and back-rank mates.",
+checks:["Solve 300 puzzles in the 600–1200 bands with a first-try rate of 80% or better.","Have one opening as White and one reply each to 1.e4 and 1.d4, about six moves deep.","Ask “checks, captures, threats?” on every move for 20 games.","Review every loss with the engine and write down the one move that lost.","Play at least 30 rated games at 10 minutes or longer."],
+tools:"Puzzle trainer: bands 600–1200, aiming for a steady first-try rate before moving up. Main board review: use Show the better move on every mistake.",note:"Puzzles teach patterns. Games teach when to look for them. Do both."},
+{name:"Club basics",band:"1200–1500",time:"six months to a couple of years",hrs:6,mix:[25,25,20,15,10,5],goal:"Think slower, calculate two to three moves, and understand basic structure.",
+checks:["Play 50 games at 15 minutes plus 10 seconds, or slower.","Calculate two to three moves ahead in puzzles, writing the line before you move.","Know the Lucena and Philidor positions in rook endings.","Recognise isolated, doubled and passed pawns, and say what each means.","Replay 10 classic games on the watch page, predicting each move before it appears."],
+tools:"Puzzle trainer: bands around your estimate, with the review queue daily. Watch page: replay famous games. Main board: saved famous positions for endings.",note:"Many players stall here. Analysing your own games is what breaks it."},
+{name:"Solid club",band:"1500–1800",time:"one to three years",hrs:8,mix:[20,25,25,15,10,5],goal:"A repertoire you understand, sound endgames, and honest analysis of your own games.",
+checks:["Know an opening repertoire about ten moves deep, with the plans behind it.","Analyse every game with the engine within a day and list your three biggest mistakes.","Convert a pawn-up ending against the engine at least five times.","Solve 200 puzzles with solutions three or more moves long, first try, at 70% or better.","Play 30 rated classical games (30 minutes or more per side)."],
+tools:"Puzzle trainer: harder bands as your first-try rate holds. Guess page at Expert level: watch your all-time accuracy. Main board: play Expert and Master with the clock on.",note:"Past here, most improvement comes from your own mistakes, not new material."},
+{name:"Strong club",band:"1800–2000",time:"several years",hrs:10,mix:[15,25,25,15,10,10],goal:"Play real over-the-board games and learn positional play.",
+checks:["Play at least 20 rated over-the-board games (club or federation events).","Explain outposts, weak squares and pawn breaks in your own games.","Use a fixed process: list candidate moves, calculate the best two, then play.","Keep a log of recurring mistakes and read it before each game.","Study 30 annotated master games, stopping to guess the next move."],
+tools:"These pages can’t give you over-the-board experience. Use them for preparation and review.",note:"Your federation rating, not an online one, tells you where you really are."},
+{name:"Expert",band:"2000–2200",time:"years; many players stop here",hrs:15,mix:[15,20,25,15,15,10],goal:"Deep preparation, endgame mastery and a coach’s eye on your play.",
+checks:["Play 50 or more rated classical games.","Have a coach or a much stronger partner review your games regularly.","Keep written opening files and update them after each tournament.","Work through endgame studies and rook endings until they feel routine.","Reach a FIDE rating of 2200 (Candidate Master level)."],
+tools:"Use the apps for sparring, endgame practice from saved positions, and game replay.",note:"Progress slows a lot here. That is normal and not a sign you are doing it wrong."},
+{name:"Master",band:"2200–2400",time:"years",hrs:20,mix:[15,20,25,15,15,10],goal:"Reach FIDE Master and start playing norm-strength events.",
+checks:["Reach a FIDE rating of 2300 (FIDE Master). No norms are needed for this title.","Prepare for specific opponents and review every game with a stronger analyst or the engine.","Play in strong open tournaments regularly.","Look after sleep, fitness and tournament stamina.","Begin entering tournaments that can give title norms."],
+tools:"The apps can only support the training around real tournaments.",note:"Most people never get here. Treat it as a bonus, not a plan."},
+{name:"International Master",band:"2400+",time:"years",hrs:25,mix:[15,20,25,15,15,10],goal:"Reach 2400 and score three IM norms.",
+checks:["Reach a FIDE rating of 2400 at some point.","Score three International Master norms (events covering at least 27 games in total).","Play against titled players from several countries.","Work with a coach on weaknesses found in your tournament games."],
+tools:"Beyond what these pages can do.",note:"Norms depend on who is in the field, not only on how well you play."},
+{name:"Grandmaster",band:"2500+",time:"many years, close to full time",hrs:30,hl:"30+",mix:[15,20,25,15,15,10],goal:"A FIDE rating of 2500 at some point, plus three Grandmaster norms.",
+checks:["Reach a FIDE rating of 2500 at some point.","Score three Grandmaster norms in rated tournaments covering at least 27 games, against strong opposition from several countries.","Train close to full time, with a coach and regular elite-level sparring.","Apply for the title through your national federation."],
+tools:"Beyond what these pages can do.",note:"Around 2,000 people hold the title. Most started as children."}];
+const K="cc_ladder",$=i=>document.getElementById(i);
+const LS={get(){try{return JSON.parse(localStorage.getItem(K))}catch(_){return null}},set(v){try{localStorage.setItem(K,JSON.stringify(v))}catch(_){}}};
+let S=Object.assign({cur:0,sel:0,done:{},log:[]},LS.get()||{});S.sel=Math.min(Math.max(+S.sel||0,0),9);S.cur=Math.min(Math.max(+S.cur||0,0),9);
+const save=()=>LS.set(S),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+CATS.forEach((c,i)=>{const o=el("option","",c);o.value=i;$("cat").appendChild(o)});
+function weekMins(){const t0=Date.now()-7*864e5,m=CATS.map(()=>0);for(const e of S.log)if(e.t>=t0)m[e.c]+=e.m;return m}
+function ladder(){const L=$("lad");L.textContent="";R.forEach((r,i)=>{const li=el("li"),b=el("button","rung"+(i<S.cur?" done":"")+(i===S.cur?" cur":"")+(i===S.sel?" sel":""));b.append(el("b","",i<S.cur?"✓":String(i+1)));const s=el("span");s.append(document.createTextNode(r.name),el("small","",`${r.band}${i===S.cur?" · you are here":""}`));b.append(s);b.onclick=()=>{S.sel=i;save();draw()};li.append(b);L.append(li)})}
+function detail(){const i=S.sel,r=R[i],c=$("det");c.textContent="";const ck=(S.done[i]||[]);
+c.append(el("h2","",`Rung ${i+1}: ${r.name}`));const tg=el("div","row");[`≈ ${r.band}`,r.time,`${r.hl||r.hrs} h/week suggested`].forEach(x=>tg.append(el("span","tag",x)));c.append(tg);
+c.append(el("p","",r.goal));c.append(el("h2","","Exit checks"));
+r.checks.forEach((t,j)=>{const l=el("label","chk"),x=el("input");x.type="checkbox";x.checked=!!ck[j];x.onchange=()=>{S.done[i]=r.checks.map((_,k)=>k===j?x.checked:!!(S.done[i]||[])[k]);save();draw()};l.append(x,el("span","",t));c.append(l)});
+const all=r.checks.every((_,j)=>ck[j]),row=el("div","row");
+if(i===S.cur&&i<9){const u=el("button","p","Move up a rung");u.disabled=!all;u.onclick=()=>{S.cur=i+1;S.sel=i+1;save();draw()};row.append(u);if(!all)row.append(el("small","","Tick every check first."))}
+if(i===S.cur&&i===9&&all)row.append(el("small","","Top rung complete. That is an extraordinary result."));
+if(i===S.cur&&i>0){const d=el("button","","Back a rung");d.onclick=()=>{S.cur=i-1;S.sel=i-1;save();draw()};row.append(d)}
+if(i!==S.cur){const g=el("button","","Make this my rung");g.onclick=()=>{S.cur=i;save();draw()};row.append(g)}
+c.append(row);
+c.append(el("h2","","Suggested weekly mix"));const wm=weekMins(),tot=wm.reduce((a,b)=>a+b,0);
+r.mix.forEach((p,k)=>{const rw=el("div","mixrow"),b=el("div","bar"),f=el("i"),m=el("u");f.style.width=Math.min(100,tot?wm[k]/tot*100:0)+"%";m.style.left=p+"%";b.append(f,m);rw.append(el("span","",CATS[k]),b,el("span","",`${p}% target`));c.append(rw)});
+c.append(el("small","","Filled bar = your last 7 days. The line marks the suggested share."));
+c.append(el("h2","","Your pages"),el("p","",r.tools),el("p","note",r.note))}
+function weekly(){const w=$("wk");w.textContent="";const wm=weekMins(),tot=wm.reduce((a,b)=>a+b,0),r=R[S.cur],tg=r.hrs*60;
+w.append(el("p","",`Last 7 days: ${(tot/60).toFixed(1)} h of about ${r.hl||r.hrs} h suggested for this rung.`));const b=el("div","bar"),f=el("i");f.style.width=Math.min(100,tot/tg*100)+"%";b.append(f);w.append(b);
+if(S.log.length){const u=el("button","","Undo last entry");u.style.marginTop="8px";u.onclick=()=>{S.log.pop();save();draw()};w.append(u)}}
+function draw(){ladder();detail();weekly()}
+$("add").onclick=()=>{const m=Math.round(+$("min").value);if(!(m>=1&&m<=600)){$("msg").textContent="Enter 1 to 600 minutes.";return}S.log.push({t:Date.now(),c:+$("cat").value,m});S.log=S.log.slice(-500);save();$("msg").textContent="";draw()};
+let rt=0;$("rst").onclick=()=>{const b=$("rst");if(!rt){b.textContent="Tap again to erase everything";rt=setTimeout(()=>{rt=0;b.textContent="Reset everything"},3000);return}clearTimeout(rt);rt=0;b.textContent="Reset everything";S={cur:0,sel:0,done:{},log:[]};save();draw()};
+draw();
+</script><script>document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.ok||!parent.card)return;const t=b.textContent.trim();
+const unfinished=t==="New game"&&window.frameElement?.title==="Play"&&!over&&G.length>1;if(!unfinished&&!/^(Reset|Discard|Clear saved)/.test(t))return;
+e.stopImmediatePropagation();e.preventDefault();parent.card("Are you sure?",unfinished?"Starting a new game ends the one in progress.":"This can’t be undone.",[["Cancel"],[t,()=>{b.ok=1;b.click();b.ok=0}]])},true)</script></body></html>
