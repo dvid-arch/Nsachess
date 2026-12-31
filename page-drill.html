@@ -252,7 +252,7 @@ if(side===(g.human<0?-1:1)){st(`Checking game ${k+1}…`);await new Promise(r=>s
 if(a.bm&&a.bm!==m&&wp(a.s)-wp(-b.s)>=15&&!items.some(x=>x.id===f))items.push({id:f,f,best:[a.bm&63,a.bm>>6&63,a.bm>>12&7],was:tok})}
 make(m);hs();K.push(H1)}}catch(_){}k++;seen[key]=1;put("cc_drill_seen",seen);items=items.slice(-300);put("cc_drill",items)}
 lock(false);count();next()}
-function next(){eg=0;const l=items.filter(x=>!done[x.id]);cur=l[Math.floor(Math.random()*l.length)];if(!cur){start();busy=true;st(items.length?"All fixed. Play more games, then scan again.":"Play some games, then tap Find my mistakes.");return}
+function next(){eg=0;const l=items.filter(x=>!done[x.id]);cur=l.find(x=>String(x.id)===localStorage.getItem("cc_drill"))||l[Math.floor(Math.random()*l.length)];if(cur)localStorage.setItem("cc_drill",cur.id);if(!cur){start();busy=true;st(items.length?"All fixed. Play more games, then scan again.":"Play some games, then tap Find my mistakes.");return}
 start(cur.f);busy=false;st(`You played ${cur.was} here. Find something better for ${side>0?"White":"Black"}.`)}
 function endgame(piece){const R=()=>Math.random()*64|0,near=(a,b)=>Math.max(Math.abs((a&7)-(b&7)),Math.abs((a>>3)-(b>>3)))<2;
 for(;;){const w=R(),b=R(),q=R();if(near(w,b)||q===w||q===b||near(q,b))continue;const a=Array(64).fill("1");a[w]="K";a[b]="k";a[q]=piece;
@@ -265,8 +265,13 @@ if(eg){mv(c.find(m=>(m>>12&7)===5)||c[0]);busy=true;if(over())return;const r=run
 const m=c.find(x=>(x>>12&7)===cur.best[2])||c[0];if((m&63)===cur.best[0]&&(m>>6&63)===cur.best[1]){mv(m);busy=true;done[cur.id]=1;put("cc_drill_done",done);count();st("That's the engine's choice. Fixed!")}else{bad=[m&63,m>>6&63];render();st("Not that one. Try again.");const r=run;setTimeout(()=>{if(r!==run)return;bad=[];render()},700)}return}}
 if(bd[i]*side>0){sel=i;tg=ms.filter(m=>(m&63)===i).map(m=>m>>6&63)}else{sel=-1;tg=[]}render()}
 $("bd").onclick=e=>{const q=e.target.closest(".sq");if(q)tap(+q.dataset.i)};
-$("scan").onclick=scan;$("nx").onclick=next;$("kq").onclick=()=>endgame("Q");$("kr").onclick=()=>endgame("R");
-count();next();
+$("scan").onclick=scan;$("nx").onclick=()=>{localStorage.removeItem("cc_drill");next()};$("kq").onclick=()=>endgame("Q");$("kr").onclick=()=>endgame("R");
+count();
+{const css=document.createElement("style");css.textContent="#bd .sq.chk{background:radial-gradient(circle,#ff3b30 35%,#c0392b)!important}#bd .sq.mated::after{content:'#';position:absolute;right:2px;top:2px;background:#c0392b;color:#fff;font:700 14px system-ui;border-radius:9px;padding:1px 6px}";document.head.append(css);
+const os=sync;sync=(an,B=bd)=>{const r=os(an,B),keep=bd,was=side;bd=B;document.querySelectorAll("#bd .chk").forEach(e=>e.classList.remove("chk","mated"));
+for(const c of[1,-1]){const k=bd.indexOf(c*6);if(k<0||!att(k,-c))continue;const e=document.querySelector(`#bd .sq[data-i="${k}"]`);if(!e)continue;e.classList.add("chk");side=c;if(B===keep&&!legalMoves().length)e.classList.add("mated")}
+bd=keep;side=was;return r}}
+next();
 })()</script><script>document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.ok||!parent.card)return;const t=b.textContent.trim();
 const unfinished=t==="New game"&&window.frameElement?.title==="Play"&&!over&&G.length>1;if(!unfinished&&!/^(Reset|Discard|Clear saved)/.test(t))return;
 e.stopImmediatePropagation();e.preventDefault();parent.card("Are you sure?",unfinished?"Starting a new game ends the one in progress.":"This can’t be undone.",[["Cancel"],[t,()=>{b.ok=1;b.click();b.ok=0}]])},true)</script></body></html>

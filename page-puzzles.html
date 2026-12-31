@@ -266,7 +266,7 @@ const[lo,hi]=bandOf(md);let c=P.filter(p=>p.r>=lo&&p.r<hi&&!S.seen.includes(p.id
 if(c.length<5){if(md==="auto"){for(let w=250;c.length<10&&w<2500;w+=250)c=P.filter(p=>Math.abs(p.r-S.est)<=w&&!S.seen.includes(p.id))}else{S.seen=S.seen.filter(id=>{const p=P.find(x=>x.id===id);return!(p&&p.r>=lo&&p.r<hi)});c=P.filter(p=>p.r>=lo&&p.r<hi)}}
 return c[Math.floor(Math.random()*c.length)]||P[0]}
 function render(){hl(lastM);sync(!RM)}
-function startPuz(p){cur=p;tries=0;hinted=false;shown=false;fin=false;busy=true;sel=-1;tg=[];bad=[];lastM=-1;document.body.dataset.puzzle=p.id;
+function startPuz(p){cur=p;tries=0;hinted=false;shown=false;fin=false;busy=true;sel=-1;tg=[];bad=[];lastM=-1;document.body.dataset.puzzle=p.id;localStorage.setItem("cc_puz",p.id);
 setup(p.f);K=[];hs();K.push(H1);player=-side;setFlip(player<0,true);rebuild();render();$("pi").textContent=`Puzzle ${p.id} · rating ${p.r}`;$("nx").hidden=true;setStatus("Watch the opponent’s move…");
 const mv=p.m.split(" ");idx=0;setTimeout(()=>{if(cur!==p)return;const m=um(mv[0]);lastM=m;make(m);idx=1;render();busy=false;setStatus(`Your move — find the best move for ${player>0?"White":"Black"}.`)},550)}
 function stats(){const h=S.hist.slice(-100),a=h.length?Math.round(100*h.reduce((s,x)=>s+x.ok,0)/h.length):null;
@@ -297,7 +297,13 @@ $("sk").onclick=()=>{if(!cur||busy&&!fin)return;startPuz(pick())};
 $("nx").onclick=()=>startPuz(pick());
 $("md").onchange=()=>{startPuz(pick());stats()};
 let rt=0;$("rs").onclick=()=>{const b=$("rs");if(!rt){b.textContent="Tap again to reset";rt=setTimeout(()=>{rt=0;b.textContent="Reset stats"},3000);return}clearTimeout(rt);rt=0;b.textContent="Reset stats";S={est:700,n:0,solved:0,streak:0,best:0,hist:[],seen:[],missed:[]};save();stats();setStatus("Stats reset.")};
-stats();startPuz(pick());
+stats();startPuz(P.find(x=>x.id===localStorage.getItem("cc_puz"))||pick());
+
+setInterval(()=>{if(fin)localStorage.removeItem("cc_puz")},500);
+{const css=document.createElement("style");css.textContent="#bd .sq.chk{background:radial-gradient(circle,#ff3b30 35%,#c0392b)!important}#bd .sq.mated::after{content:'#';position:absolute;right:2px;top:2px;background:#c0392b;color:#fff;font:700 14px system-ui;border-radius:9px;padding:1px 6px}";document.head.append(css);
+const os=sync;sync=(an,B=bd)=>{const r=os(an,B),keep=bd,was=side;bd=B;document.querySelectorAll("#bd .chk").forEach(e=>e.classList.remove("chk","mated"));
+for(const c of[1,-1]){const k=bd.indexOf(c*6);if(k<0||!att(k,-c))continue;const e=document.querySelector(`#bd .sq[data-i="${k}"]`);if(!e)continue;e.classList.add("chk");side=c;if(B===keep&&!legalMoves().length)e.classList.add("mated")}
+bd=keep;side=was;return r}}
 })();
 </script><script>document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.ok||!parent.card)return;const t=b.textContent.trim();
 const unfinished=t==="New game"&&window.frameElement?.title==="Play"&&!over&&G.length>1;if(!unfinished&&!/^(Reset|Discard|Clear saved)/.test(t))return;
