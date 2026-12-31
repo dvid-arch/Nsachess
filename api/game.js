@@ -184,6 +184,6 @@ async function handler(req, res) {
     res.status(200).json({ id, g: (await ref.get()).val(), now: Date.now() });
   } catch (e) {
     if (!e.code || typeof e.code !== "number") console.error(e);
-    res.status(typeof e.code === "number" ? e.code : 500).json({ error: typeof e.code === "number" ? e.message : "Server error. Check the Vercel logs." });
+    res.status(typeof e.code === "number" ? e.code : 500).json({ error: typeof e.code === "number" ? e.message : "Something went wrong on our side. Please try again." });
   }
 }
