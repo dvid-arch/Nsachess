@@ -87,7 +87,7 @@ main>.row:has(#md),main>.row:has(#scan),#top{order:1}main>p{order:2}
 <button id="sw" class="me">Swap colours</button><!--@W-->
 <button id="km" class="mr">Key moment</button><!--@W-->
 <button id="rm">Rematch</button><!--@W-->
-<button id="rvw" class="p">Analyze game</button><!--@W-->
+<button id="rvw" class="p">Analyze game</button><button id="sav">Save game</button><!--@W-->
 <button id="pg">Copy PGN</button><!--@W-->
 <button id="cf">Copy FEN</button><!--@W-->
 <button id="sn">Sound: on</button><!--@W-->
@@ -456,7 +456,9 @@ const run=(st,L)=>new Promise((res,rej)=>{if(!w)w=new Worker("sf/sf.js");const f
 on=l=>{if(l.startsWith("bestmove")){clearTimeout(t);on=null;res(l.split(" ")[1])}};w.postMessage("uci");w.postMessage("setoption name Skill Level value "+L.sk);w.postMessage("position fen "+fen(st));w.postMessage("go movetime "+Math.round(L.t))});
 const toMove=(st,u)=>{const sv={bd,side,cr,ep,hm,ks,K};({bd,side,cr,ep,hm,ks,K}={...st,bd:st.bd.slice(),ks:st.ks.slice(),K:st.K.slice()});const f=(8-u[1])*8+"abcdefgh".indexOf(u[0]),t=(8-u[3])*8+"abcdefgh".indexOf(u[2]),q=u[4]?" pnbrq".indexOf(u[4]):0,m=legalMoves().find(m=>(m&63)===f&&(m>>6&63)===t&&(m>>12&7)===q);({bd,side,cr,ep,hm,ks,K}=sv);return m};
 const prev=ask;ask=(y,st,x)=>{if(y!=="think"||x.L.sk===undefined)return prev(y,st,x);const p=chain.then(()=>run(st,x.L)).then(u=>({m:toMove(st,u),info:x.L.n}));chain=p.catch(()=>{});return p.catch(()=>{document.getElementById("st").textContent=(document.baseURI.startsWith("file:")?"Stockfish can’t run from a local file. Open the app from a web address.":"Stockfish couldn’t load. Pick another level, or try again when you’re online.");return new Promise(()=>{})})}})();
-$("rvw").onclick=()=>{const rep=isRep()&&GAME;if(!(rep?GAME.ints.length:SN.length)){setStatus("Load or play a game first.");return}if(running)$("go").click();parent.review({fen:(rep?GAME.fen:startFen)||null,ints:rep?Array.from(GAME.ints):null,san:rep?null:SN.slice(),black:$("bd").classList.contains("flip"),names:{w:rep?GAME.w:$("lw").selectedOptions[0].text,b:rep?GAME.b:$("lb").selectedOptions[0].text}})};
+const gameData=()=>{const rep=isRep()&&GAME;if(!(rep?GAME.ints.length:SN.length)){setStatus("Load or play a game first.");return}return {fen:(rep?GAME.fen:startFen)||null,ints:rep?Array.from(GAME.ints):null,san:rep?null:SN.slice(),black:$("bd").classList.contains("flip"),names:{w:rep?GAME.w:$("lw").selectedOptions[0].text,b:rep?GAME.b:$("lb").selectedOptions[0].text}}};
+$("rvw").onclick=()=>{const g=gameData();if(g&&running)$("go").click();if(g)parent.review(g)};
+$("sav").onclick=()=>{const g=gameData();if(g)setStatus(parent.saveGame(g))};
 initW();init();
 {const T=document.createElement("div"),B=document.createElement("div");$("bd").before(T);$("bd").after(B);T.className=B.className="taken";const el=document.getElementById("bd"),draw=()=>{const c={1:[0,0,0,0,0,0,0],"-1":[0,0,0,0,0,0,0]};let d=0;for(const p of bd){const t=Math.abs(p);if(p&&t<6){c[Math.sign(p)][t]++;d+=Math.sign(p)*[0,1,3,3,5,9][t]}}const row=who=>{let h="";[8,2,2,2,1].forEach((full,i)=>{const miss=full-c[-who][i+1];if(miss>0)h+=`<span class="${who>0?"cb":"cw"}">${("\u265F\u265E\u265D\u265C\u265B"[i]+"\uFE0E").repeat(miss)}</span>`});return h+(d*who>0?`<small>+${d*who}</small>`:"")};const u=($("bd").classList.contains("flip")?-1:1),x=row(-u),y=row(u);if(T.innerHTML!==x)T.innerHTML=x;if(B.innerHTML!==y)B.innerHTML=y};new MutationObserver(draw).observe(el,{childList:true,subtree:true,attributes:true});draw()}
 

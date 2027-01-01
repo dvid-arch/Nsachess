@@ -1,4 +1,4 @@
-const C="chess-8994ee32";
+const C="chess-a3e65a5b";
 const APP=["./", "app.js", "app.css", "page-play.html", "page-puzzles.html", "page-drill.html", "page-guess.html", "page-watch.html", "page-ladder.html", "manifest.json", "icon-192.png", "icon-512.png"],ENGINE=["sf/sf.js", "sf/sf.wasm", "sf/README.txt", "sf/Copying.txt"];
 const clean=async r=>r.redirected?new Response(await r.blob(),{status:r.status,headers:r.headers}):r;
 const save=async(c,u)=>{const r=await fetch(u,{cache:"reload"});if(!r.ok)throw new Error(u+" "+r.status);await c.put(u,await clean(r))};
