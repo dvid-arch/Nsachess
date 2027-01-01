@@ -36,7 +36,7 @@ function settle(g, now) {
     const seen = c => (g.seen && g.seen[c]) || g.start;
     if (now - Math.max(seen("w"), seen("b")) > 27000) return end(g, "a", "bothgone");
     if (plies(g) < 2) { if (now - since > t.first) quit(g, k, "nofirst"); return; }
-    if (g.ts && g[k + "t"] - (now - g.ts) <= 0) { g[k + "t"] = 0; return end(g, canMate(g, other(k)) ? k : "d", "time"); }
+    if (g[k + "t"] - (now - since) <= 0) { g[k + "t"] = 0; return end(g, canMate(g, other(k)) ? k : "d", "time"); }
     if (plies(g) < 20 && now - since > t.long) return quit(g, k, "idle");
     if (now - Math.max(seen(k) + 12000, since) > t.back) return quit(g, k, "abandon");
   }
@@ -71,7 +71,7 @@ function act(g, uid, { action, name, uci }, now) {
     try { chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); }
     catch { throw fail("Illegal move."); }
     g.start = g.start || now;
-    if (g.m && g.ts) g[c + "t"] += g.i * 1000 - (now - g.ts);
+    if (g.m) g[c + "t"] += g.i * 1000 - (now - (g.ts || g.start));
     g.moves = (g.moves + " " + uci).trim(); g.turn = other(c); g.ts = now; g.dr = null;
     g.seen = { ...g.seen, [c]: now };
     if (chess.isCheckmate()) end(g, other(c), "mate");
@@ -126,6 +126,16 @@ async function handler(req, res) {
         if (was) await db.ref("ratings/" + uid).transaction(x => x || was);
       }
       return res.status(200).json({ ok: true });
+    }
+    if (action === "history") {
+      const list = [];
+      for (const c of ["w", "b"]) {
+        const mine = (await db.ref("games").orderByChild(c).equalTo(uid).get()).val() || {};
+        for (const k in mine) { const g = mine[k];
+          if (g.r && g.r !== "a" && g.moves) list.push({ at: g.at || g.ts || 0, black: c === "b", w: g.wn, b: g.bn,
+            result: g.r === "d" ? "Draw" : g.r === c ? "Lost" : "Won", san: replay(g.moves).history() }); }
+      }
+      return res.status(200).json({ games: list.sort((a, b) => b.at - a.at).slice(0, 30) });
     }
     if (action === "delete") {
       for (const c of ["w", "b"]) {
