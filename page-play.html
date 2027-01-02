@@ -347,9 +347,9 @@ BD.addEventListener("click",e=>{if(skipClick){skipClick=false;return}const el=e.
 let dr=null;
 const endDrag=()=>{document.querySelectorAll(".gh").forEach(x=>x.remove());dr=null};
 BD.addEventListener("pointerdown",e=>{endDrag();const el=e.target.closest(".sq"),pc=el&&el.querySelector("span.w,span.b");if(!pc||(e.pointerType==="mouse"&&e.button))return;
-if(!puz&&!pc.classList.contains(human>0?"w":"b"))return;dr={s:+el.dataset.s,x:e.clientX,y:e.clientY,fs:getComputedStyle(pc).fontSize,html:pc.outerHTML,id:e.pointerId,g:null};try{BD.setPointerCapture(e.pointerId)}catch(_){}});
+if(!puz&&!pc.classList.contains(human>0?"w":"b"))return;dr={s:+el.dataset.s,x:e.clientX,y:e.clientY,fs:getComputedStyle(pc).fontSize,html:pc.outerHTML,id:e.pointerId,g:null}});
 BD.addEventListener("pointermove",e=>{if(!dr||e.pointerId!==dr.id)return;
-if(!dr.g){if(Math.hypot(e.clientX-dr.x,e.clientY-dr.y)<8)return;tap(dr.s);
+if(!dr.g){if(Math.hypot(e.clientX-dr.x,e.clientY-dr.y)<8)return;try{BD.setPointerCapture(e.pointerId)}catch(_){}tap(dr.s);
 const w=BD.clientWidth/8,t=document.createElement("div");t.innerHTML=dr.html;const g=t.firstChild;g.classList.add("gh");g.style.cssText=`width:${w}px;height:${w}px;font-size:${dr.fs}`;document.body.appendChild(g);dr.g=g;
 const n=BD.querySelector(`.sq[data-s="${dr.s}"] span.w,.sq[data-s="${dr.s}"] span.b`);if(n)n.style.opacity=.3}
 dr.g.style.left=e.clientX+"px";dr.g.style.top=e.clientY+"px"});
@@ -649,4 +649,4 @@ const clear=()=>{if(window.players&&bottom())bottom().textContent="You";window.p
 const d=draw;draw=()=>{d();showNames()};
 const n=newGame;newGame=(...a)=>{clear();return n(...a)};
 const lm=loadMoves;loadMoves=(...a)=>{clear();return lm(...a)};
-const lp=loadPGN;loadPGN=t=>{const h=k=>{const v=(t.match(new RegExp("\\["+k+'\\s+"([^"]*)"'))||[])[1];return v&&v!=="?"?v:""};const r=lp(t);if(h("White")||h("Black")){window.players={w:h("White")||"White",b:h("Black")||"Black"};showNames()}return r}}</script></body></html>
+const lp=loadPGN;loadPGN=t=>{const h=k=>{const v=(t.match(new RegExp("\\["+k+'\\s+"([^"]*)"'))||[])[1];return v&&v!=="?"?v:""};const r=lp(t);if(h("White")||h("Black")){window.players={w:h("White")||"White",b:h("Black")||"Black"};showNames()}return r}}</script><style>#bd .sq.sel{box-shadow:inset 0 0 0 100px rgba(255,235,59,.55)}</style></body></html>

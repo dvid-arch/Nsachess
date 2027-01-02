@@ -469,4 +469,4 @@ bd=keep;side=was;return r}}
 })();
 </script><script>{const g=document.getElementById("go"),f=()=>document.body.classList.toggle("setup",g.textContent.trim()==="Start");new MutationObserver(f).observe(g,{childList:true,subtree:true,characterData:true});f()}</script><script>document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.ok||!parent.card)return;const t=b.textContent.trim();
 const unfinished=t==="New game"&&window.frameElement?.title==="Play"&&!over&&G.length>1;if(!unfinished&&!/^(Reset|Discard|Clear saved)/.test(t))return;
-e.stopImmediatePropagation();e.preventDefault();parent.card("Are you sure?",unfinished?"Starting a new game ends the one in progress.":"This can’t be undone.",[["Cancel"],[t,()=>{b.ok=1;b.click();b.ok=0}]])},true)</script></body></html>
+e.stopImmediatePropagation();e.preventDefault();parent.card("Are you sure?",unfinished?"Starting a new game ends the one in progress.":"This can’t be undone.",[["Cancel"],[t,()=>{b.ok=1;b.click();b.ok=0}]])},true)</script><style>#bd .sq.sel{box-shadow:inset 0 0 0 100px rgba(255,235,59,.55)}</style></body></html>
